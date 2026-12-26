@@ -2912,20 +2912,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 219,
-    "lat": 55.885433,
-    "lon": 51.738497,
-    "code": "ПГ-507",
-    "address": "ПГ",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "По самооблажению",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 221,
     "lat": 55.751611,
     "lon": 51.989716,

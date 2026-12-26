@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2937">
+  <title>🚒 Пожарные гидранты</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Экран входа -->
+<div id="login-screen" class="screen">
+  <div class="login-box">
+    <h1>🚒 Гидранты</h1>
+    <p>Вход для сотрудников</p>
+    <form id="login-form">
+      <label>Логин <input type="text" id="login-user" required autocomplete="username" placeholder="brig1"></label>
+      <label>Пароль <input type="password" id="login-password" required autocomplete="current-password"></label>
+      <button type="submit">Войти</button>
+      <div id="login-error" class="error"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Основное приложение -->
+<div id="app-screen" class="screen hidden">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h1>🚒 Гидранты</h1>
+      <div class="header-actions">
+        <button id="snow-reset-btn" class="hidden" title="Выпал снег — сбросить отметки «почищен» у всех">❄️ Выпал снег</button>
+        <button id="logout-btn" title="Выйти">🚪</button>
+      </div>
+    </div>
+    <p class="hint">🖱 Клик по карте — добавить
+📍 Клик по маркеру — открыть</p>
+
+    <div class="legend">
+      <span><i class="dot" style="background:#16a34a"></i> Рабочий</span>
+      <span><i class="dot" style="background:#f59e0b"></i> Требует ремонта</span>
+      <span><i class="dot" style="background:#6b7280"></i> Демонтирован</span>
+      <span><i class="snow-badge"></i> Не почищен</span>
+      <span><i class="snow-badge cleared"></i> Почищен</span>
+    </div>
+
+    <input type="text" id="search-input" placeholder="🔍 Поиск по номеру или адресу..." />
+    <div id="list"></div>
+  </aside>
+  <div id="map"></div>
+</div>
+
+<!-- Модальное окно -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h2 id="modal-title">Гидрант</h2>
+    <form id="hydrant-form">
+      <input type="hidden" id="h-id">
+
+      <label>Номер гидранта *
+        <div class="code-input">
+          <span class="code-prefix">ПГ-</span>
+          <input type="text" id="h-number" inputmode="numeric" pattern="\d*" required maxlength="6" placeholder="155">
+        </div>
+      </label>
+
+      <label>Адрес
+        <input type="text" id="h-address" placeholder="ул. Ленина, 10">
+      </label>
+
+      <label>Статус
+        <select id="h-status">
+          <option value="working">✅ Рабочий</option>
+          <option value="repair">⚠️ Требует ремонта</option>
+          <option value="dismantled">🚫 Демонтирован</option>
+        </select>
+      </label>
+
+      <label class="checkbox-label">
+        <input type="checkbox" id="h-snow">
+        <span>Почищен от снега</span>
+      </label>
+
+      <label>Комментарий
+        <span class="char-counter"><span id="comment-count">0</span>/100</span>
+        <textarea id="h-comment" rows="3" maxlength="100" placeholder="До 100 символов..."></textarea>
+      </label>
+
+      <label>Фото
+        <input type="file" id="h-photo" accept="image/*" capture="environment">
+      </label>
+      <img id="h-photo-preview" class="preview hidden" alt="">
+
+      <div class="buttons">
+        <button type="submit">Сохранить</button>
+        <button type="button" id="delete-btn" class="danger">Удалить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="loading" class="loading hidden">Загрузка...</div>
+
+<script src="https://api-maps.yandex.ru/v3/?apikey=2fdcbec3-bd24-4b8b-9cd1-c0d003e9c65c&lang=ru_RU" id="yandex-script"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+
+
+
+
+

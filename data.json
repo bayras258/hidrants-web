@@ -2646,20 +2646,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 197,
-    "lat": 55.793946,
-    "lon": 52.138853,
-    "code": "ПГ-485",
-    "address": "ПГ 14",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 202,
     "lat": 55.792999,
     "lon": 52.14287,

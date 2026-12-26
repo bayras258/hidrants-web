@@ -1,7 +1,7 @@
 window.CONFIG = {
   GITHUB_OWNER: 'bayras258',
   GITHUB_REPO: 'hydrants-web',
-  GITHUB_TOKEN: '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',
+  GITHUB_TOKEN: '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',
   YANDEX_MAPS_KEY: '2fdcbec3-bd24-4b8b-9cd1-c0d003e9c65c',
 
   // Пользователи и пароли (7 человек)

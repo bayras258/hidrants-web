@@ -1,8 +1,10 @@
-// ===== GitHub API =====
+
+console.log('app.js v3 loaded');
+
 const OWNER = CONFIG.GITHUB_OWNER;
 const REPO = CONFIG.GITHUB_REPO;
 const TOKEN = CONFIG.GITHUB_TOKEN;
-const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents`;
+const API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents';
 
 let dataSha = null;
 let hydrants = [];
@@ -19,14 +21,14 @@ const statusConfig = {
 };
 
 function escapeHtml(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'''
-  })[c]);
+  return String(s || '').replace(/[&<>"']/g, function(c) {
+    return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+  });
 }
 
 function normalizeCode(code) {
   const d = String(code || '').replace(/\D/g, '');
-  return d ? `ПГ-${parseInt(d, 10)}` : (code || '');
+  return d ? ('ПГ-' + parseInt(d, 10)) : (code || '');
 }
 
 function codeNumber(code) {
@@ -34,47 +36,47 @@ function codeNumber(code) {
   return d ? parseInt(d, 10) : null;
 }
 
-// fetch с таймаутом 15 секунд
-async function fetchTimeout(url, options = {}, ms = 15000) {
+async function fetchTimeout(url, options, ms) {
+  ms = ms || 15000;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
+  const timer = setTimeout(function() { controller.abort(); }, ms);
   try {
-    const res = await fetch(url, { ...options, signal: controller.signal });
-    return res;
+    const opts = Object.assign({}, options || {}, { signal: controller.signal });
+    return await fetch(url, opts);
   } finally {
     clearTimeout(timer);
   }
 }
 
 async function ghGet(path) {
-  const res = await fetchTimeout(`${API}/${path}?t=${Date.now()}`, {
-    headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json' }
+  const res = await fetchTimeout(API + '/' + path + '?t=' + Date.now(), {
+    headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json' }
   });
-  if (!res.ok) throw new Error(`GitHub GET ${path}: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error('GitHub GET ' + path + ': ' + res.status + ' ' + await res.text());
   return res.json();
 }
 
 async function ghPut(path, contentBase64, message, sha) {
-  const body = { message, content: contentBase64 };
+  const body = { message: message, content: contentBase64 };
   if (sha) body.sha = sha;
 
-  const res = await fetchTimeout(`${API}/${path}`, {
+  const res = await fetchTimeout(API + '/' + path, {
     method: 'PUT',
     headers: {
-      Authorization: `Bearer ${TOKEN}`,
+      Authorization: 'Bearer ' + TOKEN,
       'Content-Type': 'application/json',
       Accept: 'application/vnd.github+json'
     },
     body: JSON.stringify(body)
   });
-  if (!res.ok) throw new Error(`GitHub PUT ${path}: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error('GitHub PUT ' + path + ': ' + res.status + ' ' + await res.text());
   return res.json();
 }
 
 function toBase64(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = '';
-  bytes.forEach(b => bin += String.fromCharCode(b));
+  bytes.forEach(function(b) { bin += String.fromCharCode(b); });
   return btoa(bin);
 }
 
@@ -96,7 +98,7 @@ async function loadData() {
     console.error(e);
     if (e.name === 'AbortError') {
       alert('Таймаут при загрузке данных. Проверьте доступ к api.github.com');
-    } else if (String(e.message).includes('404')) {
+    } else if (String(e.message).indexOf('404') !== -1) {
       hydrants = [];
       dataSha = null;
       alert('Файл data.json не найден в репозитории. Создайте его с содержимым []');
@@ -120,14 +122,10 @@ async function saveData(message) {
       return true;
     } catch (e) {
       console.error('saveData attempt', attempt, e);
-      if (String(e.message).includes('409') || String(e.message).includes('422')) {
-        try {
-          const file = await ghGet('data.json');
-          dataSha = file.sha;
-          continue;
-        } catch (e2) {
-          throw e2;
-        }
+      if (String(e.message).indexOf('409') !== -1 || String(e.message).indexOf('422') !== -1) {
+        const file = await ghGet('data.json');
+        dataSha = file.sha;
+        continue;
       }
       throw e;
     }
@@ -135,13 +133,15 @@ async function saveData(message) {
   throw new Error('Не удалось сохранить после 3 попыток');
 }
 
-// ===== Яндекс Карты =====
 async function initMap() {
   if (typeof ymaps3 === 'undefined') {
     throw new Error('Яндекс.Карты не загрузились. Проверьте ключ в index.html');
   }
   await ymaps3.ready;
-  const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker } = ymaps3;
+  const YMap = ymaps3.YMap;
+  const YMapDefaultSchemeLayer = ymaps3.YMapDefaultSchemeLayer;
+  const YMapDefaultFeaturesLayer = ymaps3.YMapDefaultFeaturesLayer;
+  const YMapMarker = ymaps3.YMapMarker;
 
   map = new YMap(document.getElementById('map'), {
     location: { center: [60.6, 56.8], zoom: 11 }
@@ -149,12 +149,13 @@ async function initMap() {
   map.addChild(new YMapDefaultSchemeLayer({}));
   map.addChild(new YMapDefaultFeaturesLayer({}));
 
-  map.events.add('click', (event) => {
+  map.events.add('click', function(event) {
     if (Date.now() - lastMarkerClick < 300) return;
-    const [lon, lat] = event.coordinates;
+    const lon = event.coordinates[0];
+    const lat = event.coordinates[1];
     openModal({
-      lat, lon,
-      code: `ПГ-${suggestNextNumber()}`,
+      lat: lat, lon: lon,
+      code: 'ПГ-' + suggestNextNumber(),
       address: '', status: 'working', snow_cleared: false, comment: '', photo: null
     });
   });
@@ -164,7 +165,7 @@ async function initMap() {
 
 function suggestNextNumber() {
   let max = 0;
-  hydrants.forEach(h => {
+  hydrants.forEach(function(h) {
     const n = codeNumber(h.code);
     if (n) max = Math.max(max, n);
   });
@@ -176,17 +177,17 @@ function makeMarkerElement(h) {
   const snowClass = h.snow_cleared ? 'cleared' : '';
   const dismantledClass = h.status === 'dismantled' ? 'status-dismantled' : '';
   const code = normalizeCode(h.code);
+  const title = h.snow_cleared ? 'Почищен от снега' : 'Не почищен от снега';
 
   const el = document.createElement('div');
   el.className = 'marker-wrap';
-  el.innerHTML = `
-    <div class="marker-label">${escapeHtml(code || 'ПГ-?')}</div>
-    <div class="marker-dot ${dismantledClass}" style="background:${cfg.color}">
-      <span class="snow-badge ${snowClass}"
-            title="${h.snow_cleared ? 'Почищен от снега' : 'Не почищен от снега'}"></span>
-    </div>
-  `;
-  el.addEventListener('click', (e) => {
+  el.innerHTML =
+    '<div class="marker-label">' + escapeHtml(code || 'ПГ-?') + '</div>' +
+    '<div class="marker-dot ' + dismantledClass + '" style="background:' + cfg.color + '">' +
+      '<span class="snow-badge ' + snowClass + '" title="' + title + '"></span>' +
+    '</div>';
+
+  el.addEventListener('click', function(e) {
     e.stopPropagation();
     lastMarkerClick = Date.now();
     openModal(h);
@@ -196,12 +197,12 @@ function makeMarkerElement(h) {
 
 function renderAllMarkers() {
   if (!map) return;
-  Object.values(markerRefs).forEach(m => {
+  Object.values(markerRefs).forEach(function(m) {
     try { map.removeChild(m); } catch (_) {}
   });
-  Object.keys(markerRefs).forEach(k => delete markerRefs[k]);
+  Object.keys(markerRefs).forEach(function(k) { delete markerRefs[k]; });
 
-  hydrants.forEach(h => {
+  hydrants.forEach(function(h) {
     const el = makeMarkerElement(h);
     const marker = new ymaps3.YMapMarker({ coordinates: [h.lon, h.lat] }, el);
     map.addChild(marker);
@@ -213,38 +214,37 @@ function renderList() {
   const list = document.getElementById('list');
   const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
 
-  let items = [...hydrants];
+  let items = hydrants.slice();
   if (query) {
-    items = items.filter(h =>
-      normalizeCode(h.code).toLowerCase().includes(query) ||
-      (h.address || '').toLowerCase().includes(query)
-    );
+    items = items.filter(function(h) {
+      return normalizeCode(h.code).toLowerCase().indexOf(query) !== -1 ||
+             (h.address || '').toLowerCase().indexOf(query) !== -1;
+    });
   }
-  items.sort((a, b) => (codeNumber(a.code) || 999999) - (codeNumber(b.code) || 999999));
+  items.sort(function(a, b) {
+    return (codeNumber(a.code) || 999999) - (codeNumber(b.code) || 999999);
+  });
 
-  list.innerHTML = items.map(h => {
+  list.innerHTML = items.map(function(h) {
     const cfg = statusConfig[h.status] || statusConfig.working;
     const snowClass = h.snow_cleared ? 'cleared' : '';
     const code = normalizeCode(h.code);
-    return `
-      <div class="list-item" data-id="${h.id}">
-        <span class="dot" style="background:${cfg.color}"></span>
-        <div class="item-body">
-          <div class="item-top">
-            <span class="code">${escapeHtml(code || 'Без номера')}</span>
-            <span class="snow-badge ${snowClass}"></span>
-          </div>
-          <div class="status-text">${cfg.label}</div>
-          ${h.address ? `<div class="addr">${escapeHtml(h.address)}</div>` : ''}
-          ${h.comment ? `<div class="comment-preview">💬 ${escapeHtml(h.comment)}</div>` : ''}
-        </div>
-      </div>
-    `;
+    return '<div class="list-item" data-id="' + h.id + '">' +
+      '<span class="dot" style="background:' + cfg.color + '"></span>' +
+      '<div class="item-body">' +
+        '<div class="item-top">' +
+          '<span class="code">' + escapeHtml(code || 'Без номера') + '</span>' +
+          '<span class="snow-badge ' + snowClass + '"></span>' +
+        '</div>' +
+        '<div class="status-text">' + cfg.label + '</div>' +
+        (h.address ? '<div class="addr">' + escapeHtml(h.address) + '</div>' : '') +
+        (h.comment ? '<div class="comment-preview">💬 ' + escapeHtml(h.comment) + '</div>' : '') +
+      '</div></div>';
   }).join('') || '<p style="color:#9ca3af;font-size:13px;">Ничего не найдено</p>';
 
-  list.querySelectorAll('.list-item').forEach(el => {
-    el.onclick = () => {
-      const h = hydrants.find(x => x.id === parseInt(el.dataset.id));
+  list.querySelectorAll('.list-item').forEach(function(el) {
+    el.onclick = function() {
+      const h = hydrants.find(function(x) { return x.id === parseInt(el.dataset.id); });
       if (h && map) {
         map.setLocation({ center: [h.lon, h.lat], zoom: 17 });
         openModal(h);
@@ -255,25 +255,24 @@ function renderList() {
 
 document.getElementById('search-input').addEventListener('input', renderList);
 
-// ===== Модальное окно =====
 const modal = document.getElementById('modal');
 const form = document.getElementById('hydrant-form');
 const commentInput = document.getElementById('h-comment');
 const commentCount = document.getElementById('comment-count');
 
-commentInput.addEventListener('input', () => {
+commentInput.addEventListener('input', function() {
   commentCount.textContent = commentInput.value.length;
 });
 
 function photoUrl(path) {
-  return `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${path}`;
+  return 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/main/' + path;
 }
 
 function openModal(h) {
   editing = h;
   const num = codeNumber(h.code);
   document.getElementById('modal-title').textContent =
-    h.id ? `Гидрант ${normalizeCode(h.code)}` : 'Новый гидрант';
+    h.id ? ('Гидрант ' + normalizeCode(h.code)) : 'Новый гидрант';
   document.getElementById('h-id').value = h.id || '';
   document.getElementById('h-number').value = num || '';
   document.getElementById('h-address').value = h.address || '';
@@ -294,7 +293,7 @@ function openModal(h) {
   modal.classList.remove('hidden');
 }
 
-document.getElementById('h-photo').addEventListener('change', (e) => {
+document.getElementById('h-photo').addEventListener('change', function(e) {
   const file = e.target.files[0];
   const preview = document.getElementById('h-photo-preview');
   if (file) {
@@ -309,10 +308,9 @@ function closeModal() {
 }
 
 document.querySelector('.close').onclick = closeModal;
-modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+modal.onclick = function(e) { if (e.target === modal) closeModal(); };
 
-// ===== Сохранение =====
-form.onsubmit = async (e) => {
+form.onsubmit = async function(e) {
   e.preventDefault();
 
   const numStr = document.getElementById('h-number').value.trim();
@@ -320,10 +318,10 @@ form.onsubmit = async (e) => {
     alert('Введите номер гидранта цифрами (например, 155)');
     return;
   }
-  const code = `ПГ-${parseInt(numStr, 10)}`;
+  const code = 'ПГ-' + parseInt(numStr, 10);
   const id = document.getElementById('h-id').value;
   const payload = {
-    code,
+    code: code,
     address: document.getElementById('h-address').value.trim(),
     status: document.getElementById('h-status').value,
     snow_cleared: document.getElementById('h-snow').checked,
@@ -331,11 +329,10 @@ form.onsubmit = async (e) => {
     updated_at: new Date().toISOString()
   };
 
-  const dup = hydrants.find(h =>
-    h.id !== Number(id) &&
-    normalizeCode(h.code).toLowerCase() === code.toLowerCase()
-  );
-  if (dup && !confirm(`Гидрант ${code} уже есть. Всё равно сохранить?`)) return;
+  const dup = hydrants.find(function(h) {
+    return h.id !== Number(id) && normalizeCode(h.code).toLowerCase() === code.toLowerCase();
+  });
+  if (dup && !confirm('Гидрант ' + code + ' уже есть. Всё равно сохранить?')) return;
 
   showLoading(true);
   try {
@@ -344,23 +341,28 @@ form.onsubmit = async (e) => {
     if (file) {
       const base64 = await fileToBase64(file);
       const ext = file.name.split('.').pop().toLowerCase();
-      const fileName = `${Date.now()}.${ext}`;
-      photoPath = `photos/${fileName}`;
-      await ghPut(photoPath, base64.split(',')[1], `Add photo ${fileName}`);
+      const fileName = Date.now() + '.' + ext;
+      photoPath = 'photos/' + fileName;
+      await ghPut(photoPath, base64.split(',')[1], 'Add photo ' + fileName);
     }
 
     let h;
     if (id) {
-      h = hydrants.find(x => x.id === Number(id));
+      h = hydrants.find(function(x) { return x.id === Number(id); });
       Object.assign(h, payload);
       if (photoPath) h.photo = photoPath;
     } else {
-      const newId = Math.max(0, ...hydrants.map(x => x.id || 0)) + 1;
+      const newId = Math.max.apply(null, [0].concat(hydrants.map(function(x) { return x.id || 0; }))) + 1;
       h = {
         id: newId,
         lat: editing.lat,
         lon: editing.lon,
-        ...payload,
+        code: payload.code,
+        address: payload.address,
+        status: payload.status,
+        snow_cleared: payload.snow_cleared,
+        comment: payload.comment,
+        updated_at: payload.updated_at,
         photo: photoPath,
         user: currentUser.login,
         created_at: new Date().toISOString()
@@ -368,14 +370,14 @@ form.onsubmit = async (e) => {
       hydrants.push(h);
     }
 
-    await saveData(`Update hydrant ${code}`);
+    await saveData('Update hydrant ' + code);
     renderAllMarkers();
     renderList();
     closeModal();
   } catch (err) {
     console.error(err);
     if (err.name === 'AbortError') {
-      alert('Таймаут сохранения: api.github.com не отвечает. Возможно, провайдер блокирует GitHub API.');
+      alert('Таймаут сохранения: api.github.com не отвечает.');
     } else {
       alert('Ошибка сохранения: ' + err.message);
     }
@@ -385,26 +387,25 @@ form.onsubmit = async (e) => {
 };
 
 async function fileToBase64(file) {
-  return new Promise((resolve, reject)=> {
+  return new Promise(function(resolve, reject) {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
+    reader.onload = function() { resolve(reader.result); };
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
 }
 
-// ===== Удаление =====
-document.getElementById('delete-btn').onclick = async () => {
+document.getElementById('delete-btn').onclick = async function() {
   const id = Number(document.getElementById('h-id').value);
-  const h = hydrants.find(x => x.id === id);
+  const h = hydrants.find(function(x) { return x.id === id; });
   if (!h) return;
-  const label = normalizeCode(h.code) || `#${id}`;
-  if (!confirm(`Удалить гидрант ${label}? Это действие необратимо.`)) return;
+  const label = normalizeCode(h.code) || ('#' + id);
+  if (!confirm('Удалить гидрант ' + label + '? Это действие необратимо.')) return;
 
   showLoading(true);
   try {
-    hydrants = hydrants.filter(x => x.id !== id);
-    await saveData(`Delete hydrant ${label}`);
+    hydrants = hydrants.filter(function(x) { return x.id !== id; });
+    await saveData('Delete hydrant ' + label);
     renderAllMarkers();
     renderList();
     closeModal();
@@ -416,13 +417,12 @@ document.getElementById('delete-btn').onclick = async () => {
   }
 };
 
-// ===== Сброс снега =====
-document.getElementById('snow-reset-btn').onclick = async () => {
+document.getElementById('snow-reset-btn').onclick = async function() {
   if (!confirm('Выпал снег. Сбросить отметку «Почищен от снега» у ВСЕХ гидрантов?')) return;
   showLoading(true);
-  const backup = hydrants.map(h => ({ ...h }));
+  const backup = hydrants.map(function(h) { return Object.assign({}, h); });
   try {
-    hydrants.forEach(h => h.snow_cleared = false);
+    hydrants.forEach(function(h) { h.snow_cleared = false; });
     await saveData('Snow fell: reset all snow_cleared flags');
     renderAllMarkers();
     renderList();
@@ -436,8 +436,7 @@ document.getElementById('snow-reset-btn').onclick = async () => {
   }
 };
 
-// ===== Авторизация =====
-document.getElementById('login-form').onsubmit = async (e) => {
+document.getElementById('login-form').onsubmit = async function(e) {
   e.preventDefault();
   const login = document.getElementById('login-user').value.trim().toLowerCase();
   const password = document.getElementById('login-password').value;
@@ -449,12 +448,12 @@ document.getElementById('login-form').onsubmit = async (e) => {
     errBox.textContent = 'Неверный логин или пароль';
     return;
   }
-  currentUser = { login, role: user.role, name: user.name };
+  currentUser = { login: login, role: user.role, name: user.name };
   localStorage.setItem('hydrants_user', JSON.stringify(currentUser));
   showApp();
 };
 
-document.getElementById('logout-btn').onclick = () => {
+document.getElementById('logout-btn').onclick = function() {
   localStorage.removeItem('hydrants_user');
   location.reload();
 };
@@ -487,12 +486,12 @@ async function initApp() {
     await initMap();
     renderList();
     if (hydrants.length && map) {
-      const lons = hydrants.map(h => h.lon);
-      const lats = hydrants.map(h => h.lat);
+      const lons = hydrants.map(function(h) { return h.lon; });
+      const lats = hydrants.map(function(h) { return h.lat; });
       map.setLocation({
         bounds: [
-          [Math.min(...lons), Math.min(...lats)],
-          [Math.max(...lons), Math.max(...lats)]
+          [Math.min.apply(null, lons), Math.min.apply(null, lats)],
+          [Math.max.apply(null, lons), Math.max.apply(null, lats)]
         ]
       });
     }

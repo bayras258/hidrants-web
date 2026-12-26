@@ -390,19 +390,5 @@
     "photo": null,
     "user": "boss",
     "created_at": "2026-12-26T15:22:53.399Z"
-  },
-  {
-    "id": 39,
-    "lat": 55.748338,
-    "lon": 51.895072,
-    "code": "ПГ-324",
-    "address": "ВНБ не оборудована, нет укзателя",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:22:53.399Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:22:53.399Z"
   }
 ]

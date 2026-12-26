@@ -11382,20 +11382,6 @@
     "created_at": "2026-12-26T14:58:21.956Z"
   },
   {
-    "id": 814,
-    "lat": 34.982108,
-    "lon": 34.002722,
-    "code": "ПГ-968",
-    "address": "Vassos fish tavern",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T14:58:21.956Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T14:58:21.956Z"
-  },
-  {
     "id": 815,
     "lat": 55.755428,
     "lon": 52.01116,

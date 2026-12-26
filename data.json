@@ -3050,5 +3050,19 @@
     "photo": null,
     "user": "boss",
     "created_at": "2026-12-26T15:23:59.182Z"
+  },
+  {
+    "id": 247,
+    "lat": 55.79464203113106,
+    "lon": 52.13920356031354,
+    "code": "ПГ-531",
+    "address": "",
+    "status": "working",
+    "snow_cleared": false,
+    "comment": "",
+    "updated_at": "2026-12-26T15:25:47.072Z",
+    "photo": null,
+    "user": "boss",
+    "created_at": "2026-12-26T15:25:47.074Z"
   }
 ]

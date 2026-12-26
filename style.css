@@ -1,0 +1,90 @@
+rgba(255,255,255,0.97); padding: 2px 6px;
+  border-radius: 4px; border: 1px solid #9ca3af;
+  white-space: nowrap; margin-bottom: 3px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+}
+.marker-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 3px solid white; position: relative;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+.marker-dot.status-dismantled { opacity: 0.65; border-style: dashed; }
+.marker-dot .snow-badge {
+  position: absolute; right: -13px; top: -13px;
+  width: 24px; height: 24px; border-width: 4px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.55);
+}
+
+/* Модальное окно */
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  display: flex; align-items: center; justify-content: center; z-index: 10000;
+}
+.modal-content {
+  background: white; padding: 20px; border-radius: 12px;
+  width: 90%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+  position: relative; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.close {
+  position: absolute; right: 16px; top: 12px;
+  font-size: 28px; cursor: pointer; color: #9ca3af; line-height: 1;
+}
+.close:hover { color: #374151; }
+.modal-content h2 { margin: 0 0 16px; font-size: 18px; }
+
+label { display: block; margin-bottom: 12px; font-size: 14px; color: #374151; position: relative; }
+input, select, textarea {
+  width: 100%; padding: 8px; border: 1px solid #d1d5db;
+  border-radius: 6px; font-size: 14px; margin-top: 4px;
+  font-family: inherit; background: white;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+textarea { resize: vertical; }
+
+.code-input { display: flex; align-items: center; margin-top: 4px; }
+.code-prefix {
+  background: #e5e7eb; padding: 8px 10px;
+  border: 1px solid #d1d5db; border-right: none;
+  border-radius: 6px 0 0 6px; font-weight: 700; color: #374151;
+  font-size: 14px;
+}
+.code-input input { margin-top: 0; border-radius: 0 6px 6px 0; }
+
+.checkbox-label {
+  display: flex; align-items: center; gap: 8px;
+  cursor: pointer; font-weight: 500;
+}
+.checkbox-label input[type="checkbox"] {
+  width: 18px; height: 18px; margin: 0; cursor: pointer;
+}
+.char-counter { float: right; font-size: 11px; color: #9ca3af; }
+
+.buttons { display: flex; gap: 8px; margin-top: 16px; }
+button {
+  flex: 1; padding: 10px; border: none; border-radius: 6px;
+  background: #2563eb; color: white; cursor: pointer;
+  font-size: 14px; font-weight: 500;
+}
+button:hover { background: #1d4ed8; }
+button.danger { background: #dc2626; }
+button.danger:hover { background: #b91c1c; }
+.preview { max-width: 100%; max-height: 200px; border-radius: 6px; margin-top: 8px; display: block; }
+
+.loading {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 18px; z-index: 20000;
+}
+
+max-width: 768px {
+  #app-screen { flex-direction: column; }
+  #sidebar { width: 100%; max-height: 42vh; }
+}
+
+
+
+
+

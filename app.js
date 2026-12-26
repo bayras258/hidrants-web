@@ -142,19 +142,7 @@ async function initMap() {
       setTimeout(function() { reject(new Error('Таймаут загрузки Яндекс.Карт (15 сек)')); }, 15000);
     })
   ]);
-  async function initMap() {
-  if (typeof ymaps3 === 'undefined') {
-    throw new Error('Яндекс.Карты не загрузились. Проверьте ключ в index.html');
-  }
-  // Ждём загрузку карт, но не дольше 15 секунд
-  await Promise.race([
-    ymaps3.ready,
-    new Promise(function(_, reject) {
-      setTimeout(function() {
-        reject(new Error('Таймаут загрузки Яндекс.Карт (15 сек)'));
-      }, 15000);
-    })
-  ]);
+  await ymaps3.ready;
   const YMap = ymaps3.YMap;
   const YMapDefaultSchemeLayer = ymaps3.YMapDefaultSchemeLayer;
   const YMapDefaultFeaturesLayer = ymaps3.YMapDefaultFeaturesLayer;

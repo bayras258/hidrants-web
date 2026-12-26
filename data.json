@@ -1,16 +1,1 @@
-[
-  {
-    "id": 1,
-    "lat": 55.76484012441902,
-    "lon": 52.01242083403713,
-    "code": "ПГ-1",
-    "address": "",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T14:54:05.402Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T14:54:05.402Z"
-  }
-]
+[]

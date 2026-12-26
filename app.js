@@ -1,8 +1,7 @@
-console.log('app.js v4 loaded');
+console.log('app.js v5 loaded');
 
 (function () {
   var CONFIG = window.CONFIG || {};
-
   var OWNER = String(CONFIG.GITHUB_OWNER || '').trim();
   var REPO = String(CONFIG.GITHUB_REPO || '').trim();
   var TOKEN = String(CONFIG.GITHUB_TOKEN || '').trim();
@@ -23,9 +22,7 @@ console.log('app.js v4 loaded');
     dismantled: { label: 'Демонтирован', color: '#6b7280' }
   };
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  function $(id) { return document.getElementById(id); }
 
   function setVisible(el, visible, displayValue) {
     if (!el) return;
@@ -38,16 +35,31 @@ console.log('app.js v4 loaded');
     }
   }
 
-  function showLoading(show) {
+  function showLoading(show, text) {
     var el = $('loading');
     if (!el) {
       el = document.createElement('div');
       el.id = 'loading';
       el.className = 'loading';
-      el.textContent = 'Загрузка...';
       document.body.appendChild(el);
     }
-    setVisible(el, !!show, 'flex');
+    if (show) {
+      el.textContent = text || 'Загрузка...';
+      el.style.display = 'flex';
+      el.classList.remove('hidden');
+      el.style.cursor = 'pointer';
+      el.onclick = function () { showLoading(false); };
+    } else {
+      el.style.display = 'none';
+      el.classList.add('hidden');
+      el.onclick = null;
+    }
+  }
+
+  function showError(msg) {
+    console.error('[v5] ERROR:', msg);
+    showLoading(true, 'ОШИБКА: ' + msg + ' (нажмите, чтобы скрыть)');
+    setTimeout(function () { showLoading(false); }, 12000);
   }
 
   function escapeHtml(s) {
@@ -61,17 +73,17 @@ console.log('app.js v4 loaded');
   }
 
   function normalizeCode(code) {
-    var digits = String(code || '').replace(/\D/g, '');
-    return digits ? ('ПГ-' + parseInt(digits, 10)) : String(code || '');
+    var d = String(code || '').replace(/\D/g, '');
+    return d ? ('ПГ-' + parseInt(d, 10)) : String(code || '');
   }
 
   function codeNumber(code) {
-    var digits = String(code || '').replace(/\D/g, '');
-    return digits ? parseInt(digits, 10) : null;
+    var d = String(code || '').replace(/\D/g, '');
+    return d ? parseInt(d, 10) : null;
   }
 
   function fetchTimeout(url, options, ms) {
-    ms = ms || 15000;
+    ms = ms || 12000;
     var controller = new AbortController();
     var timer = setTimeout(function () {
       try { controller.abort(); } catch (e) {}
@@ -91,9 +103,9 @@ console.log('app.js v4 loaded');
     }, function (err) {
       clearTimeout(timer);
       if (err && err.name === 'AbortError') {
-        throw new Error('Таймаут запроса (15 сек)');
+        throw new Error('Таймаут запроса 12 сек');
       }
-      throw err;
+      throw new Error(String(err && err.message ? err.message : err));
     });
   }
 
@@ -107,7 +119,7 @@ console.log('app.js v4 loaded');
     }).then(function (res) {
       if (!res.ok) {
         return res.text().then(function (txt) {
-          throw new Error('GitHub GET ' + path + ': ' + res.status + ' ' + txt);
+          throw new Error('GET ' + path + ' -> ' + res.status + ' ' + txt);
         });
       }
       return res.json();
@@ -129,7 +141,7 @@ console.log('app.js v4 loaded');
     }).then(function (res) {
       if (!res.ok) {
         return res.text().then(function (txt) {
-          throw new Error('GitHub PUT ' + path + ': ' + res.status + ' ' + txt);
+          throw new Error('PUT ' + path + ' -> ' + res.status + ' ' + txt);
         });
       }
       return res.json();
@@ -139,9 +151,7 @@ console.log('app.js v4 loaded');
   function toBase64Utf8(str) {
     var bytes = new TextEncoder().encode(str);
     var bin = '';
-    for (var i = 0; i < bytes.length; i++) {
-      bin += String.fromCharCode(bytes[i]);
-    }
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin);
   }
 
@@ -149,9 +159,7 @@ console.log('app.js v4 loaded');
     var cleaned = String(b64 || '').replace(/\s/g, '');
     var bin = atob(cleaned);
     var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) {
-      bytes[i] = bin.charCodeAt(i);
-    }
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder('utf-8').decode(bytes);
   }
 
@@ -161,17 +169,11 @@ console.log('app.js v4 loaded');
       var text = fromBase64Utf8(file.content);
       var parsed = JSON.parse(text || '[]');
       hydrants = Array.isArray(parsed) ? parsed : [];
-      console.log('[v4] loaded hydrants:', hydrants.length);
+      console.log('[v5] loaded hydrants:', hydrants.length);
     }).catch(function (err) {
-      console.error('[v4] loadData error:', err);
       hydrants = [];
       dataSha = null;
-      var msg = String(err && err.message ? err.message : err);
-      if (msg.indexOf('404') !== -1) {
-        console.warn('[v4] data.json не найден, начнём с пустого списка');
-      } else {
-        alert('Ошибка загрузки данных: ' + msg);
-      }
+      console.warn('[v5] loadData warn:', err.message);
     });
   }
 
@@ -179,7 +181,7 @@ console.log('app.js v4 loaded');
     var json = JSON.stringify(hydrants, null, 2);
     var b64 = toBase64Utf8(json);
 
-    function ensureShaIfNeeded() {
+    function getSha() {
       if (dataSha) return Promise.resolve();
       return ghGet('data.json').then(function (f) {
         dataSha = f.sha || null;
@@ -188,29 +190,12 @@ console.log('app.js v4 loaded');
       });
     }
 
-    return ensureShaIfNeeded().then(function () {
-      var attempt = 0;
-
-      function tryPut() {
-        attempt++;
-        return ghPut('data.json', b64, message, dataSha).then(function (res) {
-          if (res && res.content && res.content.sha) dataSha = res.content.sha;
-          console.log('[v4] saved, new sha:', dataSha);
-          return true;
-        }).catch(function (err) {
-          var msg = String(err && err.message ? err.message : err);
-          console.error('[v4] save attempt ' + attempt + ' failed:', err);
-          if (attempt < 3 && (msg.indexOf('409') !== -1 || msg.indexOf('422') !== -1)) {
-            return ghGet('data.json').then(function (f) {
-              dataSha = f.sha || null;
-              return tryPut();
-            });
-          }
-          throw err;
-        });
-      }
-
-      return tryPut();
+    return getSha().then(function () {
+      return ghPut('data.json', b64, message, dataSha);
+    }).then(function (res) {
+      if (res && res.content && res.content.sha) dataSha = res.content.sha;
+      console.log('[v5] saved OK, sha:', dataSha);
+      return true;
     });
   }
 
@@ -269,7 +254,6 @@ console.log('app.js v4 loaded');
 
   function renderAllMarkers() {
     if (!map) return;
-
     for (var id in markerRefs) {
       if (Object.prototype.hasOwnProperty.call(markerRefs, id)) {
         try { map.removeChild(markerRefs[id]); } catch (e) {}
@@ -368,13 +352,13 @@ console.log('app.js v4 loaded');
 
   function initMap() {
     if (typeof window.ymaps3 === 'undefined') {
-      return Promise.reject(new Error('Яндекс.Карты не загрузились (проверьте ключ API в index.html)'));
+      return Promise.reject(new Error('Яндекс.Карты не загрузились (проверьте ключ в index.html)'));
     }
 
     var readyPromise = new Promise(function (resolve, reject) {
       var done = false;
       var timer = setTimeout(function () {
-        if (!done) reject(new Error('Таймаут инициализации Яндекс.Карт (15 сек)'));
+        if (!done) reject(new Error('Таймаут Яндекс.Карт 15 сек'));
       }, 15000);
 
       Promise.resolve(window.ymaps3.ready).then(function () {
@@ -411,11 +395,9 @@ console.log('app.js v4 loaded');
           coords = event.entity.geometry.coordinates;
         }
         if (!coords || coords.length < 2) return;
-        var lon = coords[0];
-        var lat = coords[1];
         openModal({
-          lat: lat,
-          lon: lon,
+          lat: coords[1],
+          lon: coords[0],
           code: 'ПГ-' + suggestNextNumber(),
           address: '',
           status: 'working',
@@ -425,7 +407,7 @@ console.log('app.js v4 loaded');
         });
       });
 
-      console.log('[v4] Яндекс.Карты инициализированы');
+      console.log('[v5] Карта инициализирована');
     });
   }
 
@@ -463,34 +445,30 @@ console.log('app.js v4 loaded');
     editing = null;
   }
 
-  function validateConfig() {
-    if (!OWNER || !REPO || !TOKEN) {
-      alert('В файле config.js не заполнены GITHUB_OWNER, GITHUB_REPO или GITHUB_TOKEN');
-      return false;
-    }
-    return true;
-  }
-
   function initApp() {
-    if (!validateConfig()) return;
-    showLoading(true);
+    if (!OWNER || !REPO || !TOKEN) {
+      showError('В config.js пустые GITHUB_OWNER / GITHUB_REPO / GITHUB_TOKEN');
+      return;
+    }
+    showLoading(true, 'Загрузка данных...');
     loadData().then(function () {
+      showLoading(true, 'Загрузка карты...');
       return initMap();
     }).then(function () {
       renderList();
       renderAllMarkers();
       fitMapToHydrants();
-    }).catch(function (err) {
-      console.error('[v4] initApp error:', err);
-      alert('Ошибка запуска приложения: ' + (err && err.message ? err.message : err));
-    }).then(function () {
       showLoading(false);
+      console.log('[v5] initApp completed');
+    }).catch(function (err) {
+      showError(String(err && err.message ? err.message : err));
     });
   }
 
   function showApp() {
     setVisible($('login-screen'), false);
     setVisible($('app-screen'), true, 'flex');
+    setVisible($('modal'), false);
     if (currentUser && currentUser.role === 'boss') {
       var btn = $('snow-reset-btn');
       if (btn) setVisible(btn, true, 'inline-block');
@@ -529,9 +507,7 @@ console.log('app.js v4 loaded');
     }
 
     var searchInput = $('search-input');
-    if (searchInput) {
-      searchInput.addEventListener('input', renderList);
-    }
+    if (searchInput) searchInput.addEventListener('input', renderList);
 
     var commentInput = $('h-comment');
     var commentCount = $('comment-count');
@@ -567,10 +543,9 @@ console.log('app.js v4 loaded');
     if (form) {
       form.onsubmit = function (e) {
         e.preventDefault();
-
         var numStr = ($('h-number').value || '').trim();
         if (!/^\d+$/.test(numStr)) {
-          alert('Введите номер гидранта цифрами (например, 155)');
+          showError('Введите номер гидранта цифрами (например 155)');
           return;
         }
         var code = 'ПГ-' + parseInt(numStr, 10);
@@ -586,24 +561,12 @@ console.log('app.js v4 loaded');
           updated_at: new Date().toISOString()
         };
 
-        for (var i = 0; i < hydrants.length; i++) {
-          if (hydrants[i].id !== id && normalizeCode(hydrants[i].code).toLowerCase() === code.toLowerCase()) {
-            if (!confirm('Гидрант ' + code + ' уже есть. Всё равно сохранить?')) return;
-            break;
-          }
-        }
-
-        showLoading(true);
+        showLoading(true, 'Сохранение...');
         var backup = JSON.parse(JSON.stringify(hydrants));
         var file = $('h-photo').files && $('h-photo').files[0] ? $('h-photo').files[0] : null;
 
         var photoPromise = Promise.resolve(null);
         if (file) {
-          if (file.size > 8 * 1024 * 1024) {
-            showLoading(false);
-            alert('Файл фото больше 8 МБ. Выберите фото поменьше.');
-            return;
-          }
           photoPromise = fileToBase64(file).then(function (dataUrl) {
             var parts = String(dataUrl).split(',');
             var b64 = parts.length > 1 ? parts[1] : '';
@@ -622,7 +585,7 @@ console.log('app.js v4 loaded');
             for (var k = 0; k < hydrants.length; k++) {
               if (hydrants[k].id === id) { h = hydrants[k]; break; }
             }
-            if (!h) throw new Error('Гидрант не найден в списке');
+            if (!h) throw new Error('Гидрант не найден');
             h.code = payload.code;
             h.address = payload.address;
             h.status = payload.status;
@@ -652,17 +615,15 @@ console.log('app.js v4 loaded');
             };
             hydrants.push(h);
           }
-          return saveData('Обновление гидранта ' + code);
+          return saveData('Update ' + code);
         }).then(function () {
           renderAllMarkers();
           renderList();
           closeModal();
+          showLoading(false);
         }).catch(function (err) {
           hydrants = backup;
-          console.error('[v4] save hydrant error:', err);
-          alert('Ошибка сохранения: ' + (err && err.message ? err.message : err));
-        }).then(function () {
-          showLoading(false);
+          showError(String(err && err.message ? err.message : err));
         });
       };
     }
@@ -676,23 +637,17 @@ console.log('app.js v4 loaded');
           if (hydrants[i].id === id) { found = hydrants[i]; break; }
         }
         if (!found) return;
-        var label = normalizeCode(found.code) || ('#' + id);
-        if (!confirm('Удалить гидрант ' + label + '? Это действие необратимо.')) return;
-
-        showLoading(true);
         var backup = JSON.parse(JSON.stringify(hydrants));
         hydrants = hydrants.filter(function (x) { return x.id !== id; });
-
-        saveData('Удаление гидранта ' + label).then(function () {
+        showLoading(true, 'Удаление...');
+        saveData('Delete ' + id).then(function () {
           renderAllMarkers();
           renderList();
           closeModal();
+          showLoading(false);
         }).catch(function (err) {
           hydrants = backup;
-          console.error('[v4] delete error:', err);
-          alert('Ошибка удаления: ' + (err && err.message ? err.message : err));
-        }).then(function () {
-          showLoading(false);
+          showError(String(err && err.message ? err.message : err));
         });
       };
     }
@@ -700,22 +655,16 @@ console.log('app.js v4 loaded');
     var snowBtn = $('snow-reset-btn');
     if (snowBtn) {
       snowBtn.onclick = function () {
-        if (!confirm('Выпал снег. Сбросить отметку «Почищен от снега» у ВСЕХ гидрантов?')) return;
-        showLoading(true);
         var backup = JSON.parse(JSON.stringify(hydrants));
-        for (var i = 0; i < hydrants.length; i++) {
-          hydrants[i].snow_cleared = false;
-        }
-        saveData('Выпал снег: сброс отметок почищен').then(function () {
+        for (var i = 0; i < hydrants.length; i++) hydrants[i].snow_cleared = false;
+        showLoading(true, 'Сброс снега...');
+        saveData('Snow reset').then(function () {
           renderAllMarkers();
           renderList();
-          alert('Отметки «почищен» сброшены у всех гидрантов.');
+          showLoading(false);
         }).catch(function (err) {
           hydrants = backup;
-          console.error('[v4] snow reset error:', err);
-          alert('Ошибка сброса: ' + (err && err.message ? err.message : err));
-        }).then(function () {
-          showLoading(false);
+          showError(String(err && err.message ? err.message : err));
         });
       };
     }
@@ -723,11 +672,10 @@ console.log('app.js v4 loaded');
 
   function boot() {
     bindEvents();
+    setVisible($('modal'), false);
 
     var saved = null;
-    try {
-      saved = localStorage.getItem('hydrants_user');
-    } catch (e) {}
+    try { saved = localStorage.getItem('hydrants_user'); } catch (e) {}
 
     if (saved) {
       try {

@@ -434,20 +434,6 @@
     "created_at": "2026-12-26T15:22:53.399Z"
   },
   {
-    "id": 37,
-    "lat": 55.739149,
-    "lon": 51.909872,
-    "code": "ПГ-2",
-    "address": "ПВ возле СДК 2 шт",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:22:53.399Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:22:53.399Z"
-  },
-  {
     "id": 38,
     "lat": 55.742387,
     "lon": 51.90966,

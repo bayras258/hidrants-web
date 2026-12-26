@@ -2618,20 +2618,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 203,
-    "lat": 55.793146,
-    "lon": 52.144027,
-    "code": "ПГ-491",
-    "address": "Пг5",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 204,
     "lat": 55.793301,
     "lon": 52.145154,

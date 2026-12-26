@@ -392,20 +392,6 @@
     "created_at": "2026-12-26T15:22:53.399Z"
   },
   {
-    "id": 29,
-    "lat": 55.737405,
-    "lon": 51.909957,
-    "code": "ПГ-315",
-    "address": "Пг танайка исправен",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:22:53.399Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:22:53.399Z"
-  },
-  {
     "id": 30,
     "lat": 55.74346,
     "lon": 51.910442,

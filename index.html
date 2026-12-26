@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f2937">
-  <title>🚒 Пожарные гидранты</title>
+  <title>🚒 Пожарные гидранты — Елабуга</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css?v=5">
 </head>
@@ -24,12 +24,13 @@
   </div>
 </div>
 
-<!-- Основное приложение (скрыто до входа) -->
+<!-- Основное приложение -->
 <div id="app-screen" class="screen hidden" style="display:none">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h1>🚒 Гидранты</h1>
       <div class="header-actions">
+        <button id="import-btn" class="hidden" style="display:none;flex:0 0 auto;background:#6b7280;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:14px;cursor:pointer" title="Импорт KMZ/KML">📥</button>
         <button id="snow-reset-btn" class="hidden" style="display:none" title="Выпал снег — сбросить отметки «почищен» у всех">❄️ Выпал снег</button>
         <button id="logout-btn" title="Выйти">🚪</button>
       </div>
@@ -51,7 +52,10 @@
   <div id="map"></div>
 </div>
 
-<!-- Модальное окно (скрыто) -->
+<!-- Скрытый input для KMZ/KML -->
+<input type="file" id="kml-file" accept=".kml,.kmz" style="display:none">
+
+<!-- Модальное окно -->
 <div id="modal" class="modal hidden" style="display:none">
   <div class="modal-content">
     <span class="close">&times;</span>
@@ -101,12 +105,14 @@
   </div>
 </div>
 
-<!-- Плашка загрузки (скрыта) -->
-<div id="loading" class="loading hidden" style="display:none">Загрузка...</div>
+<!-- Плашка загрузки/ошибок -->
+<div id="loading" class="loading
 
+
+hidden" style="display:none">Загрузка...</div>
 <!-- Скрипты -->
 <script src="https://api-maps.yandex.ru/v3/?apikey=2fdcbec3-bd24-4b8b-9cd1-c0d003e9c65c&lang=ru_RU"></script>
 <script src="config.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

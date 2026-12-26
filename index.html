@@ -6,6 +6,11 @@
   <meta name="theme-color" content="#1f2937">
   <title>🚒 Пожарные гидранты — Елабуга</title>
   <link rel="icon" href="data:,">
+  <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Гидранты">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
@@ -115,4 +120,13 @@ hidden" style="display:none">Загрузка...</div>
 <script src="config.js"></script>
 <script src="app.js?v=7"></script>
 </body>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function (err) {
+        console.warn('SW error:', err);
+      });
+    });
+  }
+</script>
 </html>

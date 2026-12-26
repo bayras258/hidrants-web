@@ -462,20 +462,6 @@
     "created_at": "2026-12-26T15:22:53.399Z"
   },
   {
-    "id": 34,
-    "lat": 55.736981,
-    "lon": 51.930525,
-    "code": "ПГ-320",
-    "address": "ВНБ не оборудована,имеется кран",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:22:53.399Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:22:53.399Z"
-  },
-  {
     "id": 35,
     "lat": 55.738759,
     "lon": 51.915169,

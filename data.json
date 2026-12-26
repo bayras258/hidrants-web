@@ -2539,10 +2539,10 @@
     "lon": 52.020361,
     "code": "ПГ-11",
     "address": "ПГ автомобилистов 11",
-    "status": "working",
-    "snow_cleared": false,
+    "status": "repair",
+    "snow_cleared": true,
     "comment": "Неисправен",
-    "updated_at": "2026-12-26T15:23:59.182Z",
+    "updated_at": "2026-12-26T15:32:43.610Z",
     "photo": null,
     "user": "boss",
     "created_at": "2026-12-26T15:23:59.182Z"

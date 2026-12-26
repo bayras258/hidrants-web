@@ -2576,20 +2576,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 193,
-    "lat": 55.794811,
-    "lon": 52.143543,
-    "code": "ПГ-481",
-    "address": "ПГ 10",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 194,
     "lat": 55.795013,
     "lon": 52.144832,

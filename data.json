@@ -2638,9 +2638,9 @@
     "code": "ПГ-350",
     "address": "ПГ 350 Улица Автомобилистов 10",
     "status": "working",
-    "snow_cleared": false,
+    "snow_cleared": true,
     "comment": "Вдоль дороги",
-    "updated_at": "2026-12-26T15:23:59.182Z",
+    "updated_at": "2026-12-26T15:30:30.667Z",
     "photo": null,
     "user": "boss",
     "created_at": "2026-12-26T15:23:59.182Z"

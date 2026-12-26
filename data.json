@@ -3052,20 +3052,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 224,
-    "lat": 55.759948,
-    "lon": 51.864826,
-    "code": "ПГ-512",
-    "address": "Впг 2",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "Очистные",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 225,
     "lat": 55.768109,
     "lon": 52.034181,

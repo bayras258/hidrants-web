@@ -378,20 +378,6 @@
     "created_at": "2026-12-26T15:21:58.634Z"
   },
   {
-    "id": 28,
-    "lat": 55.738339,
-    "lon": 51.909546,
-    "code": "ПГ-314",
-    "address": "Пг нет воды",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:22:53.399Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:22:53.399Z"
-  },
-  {
     "id": 30,
     "lat": 55.74346,
     "lon": 51.910442,

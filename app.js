@@ -383,7 +383,7 @@ console.log('app.js v5 loaded');
       container.innerHTML = '';
 
       map = new YMap(container, {
-        location: { center: [60.5975, 56.8389], zoom: 11 }
+        location: { center: [52.045, 55.763], zoom: 13 }
       });
       map.addChild(new YMapDefaultSchemeLayer({}));
 map.addChild(new YMapDefaultFeaturesLayer({}));

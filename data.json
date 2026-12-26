@@ -2856,20 +2856,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 210,
-    "lat": 55.821805,
-    "lon": 51.966625,
-    "code": "ПГ-498",
-    "address": "ПГ 6",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 212,
     "lat": 55.821749,
     "lon": 51.961192,

@@ -4,7 +4,7 @@ const REPO = CONFIG.GITHUB_REPO;
 const TOKEN = CONFIG.GITHUB_TOKEN;
 const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents`;
 
-let dataSha = null; // sha файла data.json
+let dataSha = null;
 let hydrants = [];
 let map = null;
 let currentUser = null;
@@ -34,35 +34,40 @@ function codeNumber(code) {
   return d ? parseInt(d, 10) : null;
 }
 
-// ===== GitHub: чтение/запись data.json =====
+// fetch с таймаутом 15 секунд
+async function fetchTimeout(url, options = {}, ms = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    return res;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function ghGet(path) {
-  const res = await fetch(`${API}/${path}?t=${Date.now()}`, {
-    headers: { Authorization: `token ${TOKEN}`, Accept: 'application/vnd.github+json' }
+  const res = await fetchTimeout(`${API}/${path}?t=${Date.now()}`, {
+    headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json' }
   });
-  if (!res.ok) throw new Error(`GitHub GET ${path}: ${res.status}`);
+  if (!res.ok) throw new Error(`GitHub GET ${path}: ${res.status} ${await res.text()}`);
   return res.json();
 }
 
 async function ghPut(path, contentBase64, message, sha) {
-  const body = {
-    message,
-    content: contentBase64
-  };
+  const body = { message, content: contentBase64 };
   if (sha) body.sha = sha;
 
-  const res = await fetch(`${API}/${path}`, {
+  const res = await fetchTimeout(`${API}/${path}`, {
     method: 'PUT',
     headers: {
-      Authorization: `token ${TOKEN}`,
+      Authorization: `Bearer ${TOKEN}`,
       'Content-Type': 'application/json',
       Accept: 'application/vnd.github+json'
     },
     body: JSON.stringify(body)
   });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`GitHub PUT ${path}: ${res.status} ${err}`);
-  }
+  if (!res.ok) throw new Error(`GitHub PUT ${path}: ${res.status} ${await res.text()}`);
   return res.json();
 }
 
@@ -89,54 +94,62 @@ async function loadData() {
     if (!Array.isArray(hydrants)) hydrants = [];
   } catch (e) {
     console.error(e);
-    alert('Ошибка загрузки данных: ' + e.message);
+    if (e.name === 'AbortError') {
+      alert('Таймаут при загрузке данных. Проверьте доступ к api.github.com');
+    } else if (String(e.message).includes('404')) {
+      hydrants = [];
+      dataSha = null;
+      alert('Файл data.json не найден в репозитории. Создайте его с содержимым []');
+    } else {
+      alert('Ошибка загрузки данных: ' + e.message);
+    }
     hydrants = [];
+  } finally {
+    showLoading(false);
   }
-  showLoading(false);
 }
 
 async function saveData(message) {
   const json = JSON.stringify(hydrants, null, 2);
   const b64 = toBase64(json);
 
-  // Попробуем 3 раза при конфликте (кто-то другой изменил файл)
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await ghPut('data.json', b64, message, dataSha);
       dataSha = res.content.sha;
       return true;
     } catch (e) {
-      if (e.message.includes('409') || e.message.includes('422')) {
-        // Конфликт — перечитаем и попробуем снова
-        const file = await ghGet('data.json');
-        dataSha = file.sha;
-        hydrants = JSON.parse(fromBase64(file.content));
-        // Перечитываем актуальные данные, но наши изменения могут потеряться
-        // Просто предупредим пользователя
-        if (attempt === 2) {
-          alert('Конфликт при сохранении. Обновите страницу и повторите.');
-          return false;
+      console.error('saveData attempt', attempt, e);
+      if (String(e.message).includes('409') || String(e.message).includes('422')) {
+        try {
+          const file = await ghGet('data.json');
+          dataSha = file.sha;
+          continue;
+        } catch (e2) {
+          throw e2;
         }
-      } else {
-        throw e;
       }
+      throw e;
     }
   }
-  return false;
+  throw new Error('Не удалось сохранить после 3 попыток');
 }
 
 // ===== Яндекс Карты =====
 async function initMap() {
+  if (typeof ymaps3 === 'undefined') {
+    throw new Error('Яндекс.Карты не загрузились. Проверьте ключ в index.html');
+  }
   await ymaps3.ready;
   const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker } = ymaps3;
 
   map = new YMap(document.getElementById('map'), {
-    location: { center: [60.6, 56.8], zoom: 11 } // Екатеринбург по умолчанию
+    location: { center: [60.6, 56.8], zoom: 11 }
   });
   map.addChild(new YMapDefaultSchemeLayer({}));
   map.addChild(new YMapDefaultFeaturesLayer({}));
 
-  map.events.add('click',(event) => {
+  map.events.add('click', (event) => {
     if (Date.now() - lastMarkerClick < 300) return;
     const [lon, lat] = event.coordinates;
     openModal({
@@ -182,7 +195,7 @@ function makeMarkerElement(h) {
 }
 
 function renderAllMarkers() {
-  // Удалить все существующие маркеры
+  if (!map) return;
   Object.values(markerRefs).forEach(m => {
     try { map.removeChild(m); } catch (_) {}
   });
@@ -190,10 +203,7 @@ function renderAllMarkers() {
 
   hydrants.forEach(h => {
     const el = makeMarkerElement(h);
-    const marker = new ymaps3.YMapMarker(
-      { coordinates: [h.lon, h.lat] },
-      el
-    );
+    const marker = new ymaps3.YMapMarker({ coordinates: [h.lon, h.lat] }, el);
     map.addChild(marker);
     markerRefs[h.id] = marker;
   });
@@ -255,6 +265,10 @@ commentInput.addEventListener('input', () => {
   commentCount.textContent = commentInput.value.length;
 });
 
+function photoUrl(path) {
+  return `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${path}`;
+}
+
 function openModal(h) {
   editing = h;
   const num = codeNumber(h.code);
@@ -278,11 +292,6 @@ function openModal(h) {
   }
   document.getElementById('delete-btn').style.display = h.id ? 'inline-block' : 'none';
   modal.classList.remove('hidden');
-}
-
-function photoUrl(path) {
-  // Фото хранится в репозитории, публичный URL через raw.githubusercontent
-  return `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${path}`;
 }
 
 document.getElementById('h-photo').addEventListener('change', (e) => {
@@ -312,7 +321,6 @@ form.onsubmit = async (e) => {
     return;
   }
   const code = `ПГ-${parseInt(numStr, 10)}`;
-
   const id = document.getElementById('h-id').value;
   const payload = {
     code,
@@ -330,60 +338,54 @@ form.onsubmit = async (e) => {
   if (dup && !confirm(`Гидрант ${code} уже есть. Всё равно сохранить?`)) return;
 
   showLoading(true);
-
-  // Загрузка фото (если выбрано)
-  const file = document.getElementById('h-photo').files[0];
-  let photoPath = null;
-
-  if (file) {
-    try {
+  try {
+    const file = document.getElementById('h-photo').files[0];
+    let photoPath = null;
+    if (file) {
       const base64 = await fileToBase64(file);
       const ext = file.name.split('.').pop().toLowerCase();
       const fileName = `${Date.now()}.${ext}`;
       photoPath = `photos/${fileName}`;
       await ghPut(photoPath, base64.split(',')[1], `Add photo ${fileName}`);
-    } catch (err) {
-      showLoading(false);
-      alert('Ошибка загрузки фото: ' + err.message);
-      return;
     }
-  }
 
-  let h;
-  if (id) {
-    h = hydrants.find(x => x.id === Number(id));
-    Object.assign(h, payload);
-    if (photoPath) h.photo = photoPath;
-  } else {
-    const newId = Math.max(0, ...hydrants.map(x => x.id || 0)) + 1;
-    h = {
-      id: newId,
-      lat: editing.lat,
-      lon: editing.lon,
-      ...payload,
-      photo: photoPath,
-      user: currentUser.login,
-      created_at: new Date().toISOString()
-    };
-    hydrants.push(h);
-  }
+    let h;
+    if (id) {
+      h = hydrants.find(x => x.id === Number(id));
+      Object.assign(h, payload);
+      if (photoPath) h.photo = photoPath;
+    } else {
+      const newId = Math.max(0, ...hydrants.map(x => x.id || 0)) + 1;
+      h = {
+        id: newId,
+        lat: editing.lat,
+        lon: editing.lon,
+        ...payload,
+        photo: photoPath,
+        user: currentUser.login,
+        created_at: new Date().toISOString()
+      };
+      hydrants.push(h);
+    }
 
-  try {
     await saveData(`Update hydrant ${code}`);
+    renderAllMarkers();
+    renderList();
+    closeModal();
   } catch (err) {
+    console.error(err);
+    if (err.name === 'AbortError') {
+      alert('Таймаут сохранения: api.github.com не отвечает. Возможно, провайдер блокирует GitHub API.');
+    } else {
+      alert('Ошибка сохранения: ' + err.message);
+    }
+  } finally {
     showLoading(false);
-    alert('Ошибка сохранения: ' + err.message);
-    return;
   }
-
-  showLoading(false);
-  renderAllMarkers();
-  renderList();
-  closeModal();
 };
 
 async function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve, reject)=> {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
     reader.onerror = reject;
@@ -396,44 +398,42 @@ document.getElementById('delete-btn').onclick = async () => {
   const id = Number(document.getElementById('h-id').value);
   const h = hydrants.find(x => x.id === id);
   if (!h) return;
-
   const label = normalizeCode(h.code) || `#${id}`;
   if (!confirm(`Удалить гидрант ${label}? Это действие необратимо.`)) return;
 
   showLoading(true);
-  hydrants = hydrants.filter(x => x.id !== id);
-
   try {
+    hydrants = hydrants.filter(x => x.id !== id);
     await saveData(`Delete hydrant ${label}`);
+    renderAllMarkers();
+    renderList();
+    closeModal();
   } catch (err) {
-    showLoading(false);
+    console.error(err);
     alert('Ошибка удаления: ' + err.message);
-    return;
+  } finally {
+    showLoading(false);
   }
-
-  showLoading(false);
-  renderAllMarkers();
-  renderList();
-  closeModal();
 };
 
 // ===== Сброс снега =====
 document.getElementById('snow-reset-btn').onclick = async () => {
   if (!confirm('Выпал снег. Сбросить отметку «Почищен от снега» у ВСЕХ гидрантов?')) return;
-
   showLoading(true);
-  hydrants.forEach(h => h.snow_cleared = false);
+  const backup = hydrants.map(h => ({ ...h }));
   try {
+    hydrants.forEach(h => h.snow_cleared = false);
     await saveData('Snow fell: reset all snow_cleared flags');
+    renderAllMarkers();
+    renderList();
+    alert('Отметки «почищен» сброшены у всех гидрантов.');
   } catch (err) {
+    hydrants = backup;
+    console.error(err);
+    alert('Ошибка сброса: ' + err.message);
+  } finally {
     showLoading(false);
-    alert('Ошибка: ' + err.message);
-    return;
   }
-  showLoading(false);
-  renderAllMarkers();
-  renderList();
-  alert('Отметки «почищен» сброшены у всех гидрантов.');
 };
 
 // ===== Авторизация =====
@@ -449,7 +449,6 @@ document.getElementById('login-form').onsubmit = async (e) => {
     errBox.textContent = 'Неверный логин или пароль';
     return;
   }
-
   currentUser = { login, role: user.role, name: user.name };
   localStorage.setItem('hydrants_user', JSON.stringify(currentUser));
   showApp();
@@ -463,11 +462,9 @@ document.getElementById('logout-btn').onclick = () => {
 function showApp() {
   document.getElementById('login-screen').classList.add('hidden');
   document.getElementById('app-screen').classList.remove('hidden');
-
   if (currentUser.role === 'boss') {
     document.getElementById('snow-reset-btn').classList.remove('hidden');
   }
-
   initApp();
 }
 
@@ -484,24 +481,29 @@ function showLoading(show) {
 }
 
 async function initApp() {
-  await loadData();
-  await initMap();
-  renderList();
-
-  if (hydrants.length) {
-    const lons = hydrants.map(h => h.lon);
-    const lats = hydrants.map(h => h.lat);
-    // Показываем все гидранты
-    map.setLocation({
-      bounds: [
-        [Math.min(...lons), Math.min(...lats)],
-        [Math.max(...lons), Math.max(...lats)]
-      ]
-    });
+  showLoading(true);
+  try {
+    await loadData();
+    await initMap();
+    renderList();
+    if (hydrants.length && map) {
+      const lons = hydrants.map(h => h.lon);
+      const lats = hydrants.map(h => h.lat);
+      map.setLocation({
+        bounds: [
+          [Math.min(...lons), Math.min(...lats)],
+          [Math.max(...lons), Math.max(...lats)]
+        ]
+      });
+    }
+  } catch (e) {
+    console.error(e);
+    alert('Ошибка запуска: ' + e.message);
+  } finally {
+    showLoading(false);
   }
 }
 
-// ===== Старт =====
 const savedUser = localStorage.getItem('hydrants_user');
 if (savedUser) {
   try {
@@ -509,8 +511,3 @@ if (savedUser) {
     showApp();
   } catch (_) {}
 }
-
-
-
-
-

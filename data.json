@@ -2898,20 +2898,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 218,
-    "lat": 55.886092,
-    "lon": 51.735225,
-    "code": "ПГ-506",
-    "address": "ПГ 14, центральная 40",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 221,
     "lat": 55.751611,
     "lon": 51.989716,

@@ -434,20 +434,6 @@
     "created_at": "2026-12-26T15:22:53.399Z"
   },
   {
-    "id": 33,
-    "lat": 55.737069,
-    "lon": 51.930802,
-    "code": "ПГ-319",
-    "address": "ВНБ не оборудована",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:22:53.399Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:22:53.399Z"
-  },
-  {
     "id": 35,
     "lat": 55.738759,
     "lon": 51.915169,

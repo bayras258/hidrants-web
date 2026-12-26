@@ -7308,20 +7308,6 @@
     "created_at": "2026-12-26T14:58:00.167Z"
   },
   {
-    "id": 523,
-    "lat": 55.770218,
-    "lon": 52.018988,
-    "code": "ПГ-402",
-    "address": "",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T14:58:00.167Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T14:58:00.167Z"
-  },
-  {
     "id": 524,
     "lat": 55.772999,
     "lon": 52.016369,

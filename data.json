@@ -2828,20 +2828,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 213,
-    "lat": 55.881263,
-    "lon": 51.736425,
-    "code": "ПГ-501",
-    "address": "ПГ 3,ул набережная 41",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 221,
     "lat": 55.751611,
     "lon": 51.989716,

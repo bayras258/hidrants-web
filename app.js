@@ -386,26 +386,32 @@ console.log('app.js v5 loaded');
         location: { center: [60.5975, 56.8389], zoom: 11 }
       });
       map.addChild(new YMapDefaultSchemeLayer({}));
-      map.addChild(new YMapDefaultFeaturesLayer({}));
+map.addChild(new YMapDefaultFeaturesLayer({}));
 
-      map.events.add('click', function (event) {
-        if (Date.now() - lastMarkerClick < 400) return;
-        var coords = event && event.coordinates ? event.coordinates : null;
-        if (!coords && event && event.entity && event.entity.geometry && event.entity.geometry.coordinates) {
-          coords = event.entity.geometry.coordinates;
-        }
-        if (!coords || coords.length < 2) return;
-        openModal({
-          lat: coords[1],
-          lon: coords[0],
-          code: 'ПГ-' + suggestNextNumber(),
-          address: '',
-          status: 'working',
-          snow_cleared: false,
-          comment: '',
-          photo: null
-        });
+if (ymaps3.YMapListener) {
+  var listener = new ymaps3.YMapListener({
+    layer: 'any',
+    onClick: function (object, event) {
+      if (Date.now() - lastMarkerClick < 400) return;
+      var coords = event && event.coordinates ? event.coordinates : null;
+      if (!coords && object && object.entity && object.entity.geometry && object.entity.geometry.coordinates) {
+        coords = object.entity.geometry.coordinates;
+      }
+      if (!coords || coords.length < 2) return;
+      openModal({
+        lat: coords[1],
+        lon: coords[0],
+        code: 'ПГ-' + suggestNextNumber(),
+        address: '',
+        status: 'working',
+        snow_cleared: false,
+        comment: '',
+        photo: null
       });
+    }
+  });
+  map.addChild(listener);
+}
 
       console.log('[v5] Карта инициализирована');
     });

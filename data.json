@@ -2674,20 +2674,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 199,
-    "lat": 55.792397,
-    "lon": 52.139394,
-    "code": "ПГ-487",
-    "address": "ПГ 1",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 202,
     "lat": 55.792999,
     "lon": 52.14287,

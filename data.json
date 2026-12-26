@@ -2828,20 +2828,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 208,
-    "lat": 55.822716,
-    "lon": 51.968255,
-    "code": "ПГ-496",
-    "address": "Пг-8,Ул. Междуреченская 12",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 213,
     "lat": 55.881263,
     "lon": 51.736425,

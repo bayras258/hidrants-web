@@ -1,4 +1,4 @@
-console.log('app.js v5 loaded');
+console.log('app.js v7 loaded');
 
 (function () {
   var CONFIG = window.CONFIG || {};
@@ -57,9 +57,9 @@ console.log('app.js v5 loaded');
   }
 
   function showError(msg) {
-    console.error('[v5] ERROR:', msg);
+    console.error('[v7] ERROR:', msg);
     showLoading(true, 'ОШИБКА: ' + msg + ' (нажмите, чтобы скрыть)');
-    setTimeout(function () { showLoading(false); }, 12000);
+    setTimeout(function () { showLoading(false); }, 15000);
   }
 
   function escapeHtml(s) {
@@ -83,7 +83,7 @@ console.log('app.js v5 loaded');
   }
 
   function fetchTimeout(url, options, ms) {
-    ms = ms || 12000;
+    ms = ms || 15000;
     var controller = new AbortController();
     var timer = setTimeout(function () {
       try { controller.abort(); } catch (e) {}
@@ -103,7 +103,7 @@ console.log('app.js v5 loaded');
     }, function (err) {
       clearTimeout(timer);
       if (err && err.name === 'AbortError') {
-        throw new Error('Таймаут запроса 12 сек');
+        throw new Error('Таймаут запроса 15 сек');
       }
       throw new Error(String(err && err.message ? err.message : err));
     });
@@ -169,11 +169,11 @@ console.log('app.js v5 loaded');
       var text = fromBase64Utf8(file.content);
       var parsed = JSON.parse(text || '[]');
       hydrants = Array.isArray(parsed) ? parsed : [];
-      console.log('[v5] loaded hydrants:', hydrants.length);
+      console.log('[v7] loaded hydrants:', hydrants.length);
     }).catch(function (err) {
       hydrants = [];
       dataSha = null;
-      console.warn('[v5] loadData warn:', err.message);
+      console.warn('[v7] loadData warn:', err.message);
     });
   }
 
@@ -194,7 +194,7 @@ console.log('app.js v5 loaded');
       return ghPut('data.json', b64, message, dataSha);
     }).then(function (res) {
       if (res && res.content && res.content.sha) dataSha = res.content.sha;
-      console.log('[v5] saved OK, sha:', dataSha);
+      console.log('[v7] saved OK, sha:', dataSha);
       return true;
     });
   }
@@ -205,6 +205,15 @@ console.log('app.js v5 loaded');
       reader.onload = function () { resolve(reader.result); };
       reader.onerror = function () { reject(new Error('Ошибка чтения файла')); };
       reader.readAsDataURL(file);
+    });
+  }
+
+  function fileToText(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || '')); };
+      reader.onerror = function () { reject(new Error('Ошибка чтения файла')); };
+      reader.readAsText(file);
     });
   }
 
@@ -352,7 +361,7 @@ console.log('app.js v5 loaded');
 
   function initMap() {
     if (typeof window.ymaps3 === 'undefined') {
-      return Promise.reject(new Error('Яндекс.Карты не загрузились (проверьте ключ в index.html)'));
+      return Promise.reject(new Error('Яндекс.Карты не загрузились (проверьте ключ API в index.html)'));
     }
 
     var readyPromise = new Promise(function (resolve, reject) {
@@ -382,38 +391,40 @@ console.log('app.js v5 loaded');
       var container = $('map');
       container.innerHTML = '';
 
+      // Центр — Елабуга (Республика Татарстан)
       map = new YMap(container, {
         location: { center: [52.045, 55.763], zoom: 13 }
       });
       map.addChild(new YMapDefaultSchemeLayer({}));
-map.addChild(new YMapDefaultFeaturesLayer({}));
+      map.addChild(new YMapDefaultFeaturesLayer({}));
 
-if (ymaps3.YMapListener) {
-  var listener = new ymaps3.YMapListener({
-    layer: 'any',
-    onClick: function (object, event) {
-      if (Date.now() - lastMarkerClick < 400) return;
-      var coords = event && event.coordinates ? event.coordinates : null;
-      if (!coords && object && object.entity && object.entity.geometry && object.entity.geometry.coordinates) {
-        coords = object.entity.geometry.coordinates;
+      // Правильный обработчик клика по карте для Yandex Maps v3
+      if (ymaps3.YMapListener) {
+        var listener = new ymaps3.YMapListener({
+          layer: 'any',
+          onClick: function (object, event) {
+            if (Date.now() - lastMarkerClick < 400) return;
+            var coords = event && event.coordinates ? event.coordinates : null;
+            if (!coords && object && object.entity && object.entity.geometry && object.entity.geometry.coordinates) {
+              coords = object.entity.geometry.coordinates;
+            }
+            if (!coords || coords.length < 2) return;
+            openModal({
+              lat: coords[1],
+              lon: coords[0],
+              code: 'ПГ-' + suggestNextNumber(),
+              address: '',
+              status: 'working',
+              snow_cleared: false,
+              comment: '',
+              photo: null
+            });
+          }
+        });
+        map.addChild(listener);
       }
-      if (!coords || coords.length < 2) return;
-      openModal({
-        lat: coords[1],
-        lon: coords[0],
-        code: 'ПГ-' + suggestNextNumber(),
-        address: '',
-        status: 'working',
-        snow_cleared: false,
-        comment: '',
-        photo: null
-      });
-    }
-  });
-  map.addChild(listener);
-}
 
-      console.log('[v5] Карта инициализирована');
+      console.log('[v7] Карта инициализирована (Елабуга)');
     });
   }
 
@@ -465,7 +476,7 @@ if (ymaps3.YMapListener) {
       renderAllMarkers();
       fitMapToHydrants();
       showLoading(false);
-      console.log('[v5] initApp completed');
+      console.log('[v7] initApp completed');
     }).catch(function (err) {
       showError(String(err && err.message ? err.message : err));
     });
@@ -476,10 +487,218 @@ if (ymaps3.YMapListener) {
     setVisible($('app-screen'), true, 'flex');
     setVisible($('modal'), false);
     if (currentUser && currentUser.role === 'boss') {
-      var btn = $('snow-reset-btn');
-      if (btn) setVisible(btn, true, 'inline-block');
+      var snowBtn = $('snow-reset-btn');
+      if (snowBtn) setVisible(snowBtn, true, 'inline-block');
+      var importBtn = $('import-btn');
+      if (importBtn) setVisible(importBtn, true, 'inline-block');
     }
     initApp();
+  }
+
+  // ===== Импорт KML / KMZ =====
+  function getElsByLocalName(node, name) {
+    if (!node) return [];
+    if (node.getElementsByTagNameNS) {
+      var res = node.getElementsByTagNameNS('*', name);
+      if (res && res.length) return res;
+    }
+    return node.getElementsByTagName(name);
+  }
+
+  function getChildByLocalName(el, name) {
+    if (!el) return null;
+    var children = el.children || [];
+    for (var i = 0; i < children.length; i++) {
+      var ch = children[i];
+      if (ch.localName === name || ch.nodeName === name) return ch;
+    }
+    return null;
+  }
+
+  function parseKmlText(text) {
+    var parser = new DOMParser();
+    var xml = parser.parseFromString(text, 'text/xml');
+    if (!xml) return [];
+    var placemarks = getElsByLocalName(xml, 'Placemark');
+    var result = [];
+
+    for (var i = 0; i < placemarks.length; i++) {
+      var pm = placemarks[i];
+      var nameEl = getChildByLocalName(pm, 'name') || getElsByLocalName(pm, 'name')[0];
+      var descEl = getChildByLocalName(pm, 'description') || getElsByLocalName(pm, 'description')[0];
+      var pointEl = getElsByLocalName(pm, 'Point')[0];
+      if (!pointEl) continue;
+      var coordEl = getElsByLocalName(pointEl, 'coordinates')[0];
+      if (!coordEl) continue;
+
+      var coordText = String(coordEl.textContent || '').trim();
+      if (!coordText) continue;
+      var firstTuple = coordText.split(/\s+/)[0];
+      var parts = firstTuple.split(',');
+      if (parts.length < 2) continue;
+
+      var lon = parseFloat(parts[0]);
+      var lat = parseFloat(parts[1]);
+      if (isNaN(lat) || isNaN(lon)) continue;
+      if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        var tmp = lon; lon = lat; lat = tmp;
+      }
+      if (lat < -90 || lat > 90 || lon < -180 || lon > 180) continue;
+
+      result.push({
+        name: nameEl ? String(nameEl.textContent || '').trim() : '',
+        desc: descEl ? String(descEl.textContent || '').trim() : '',
+        lat: lat,
+        lon: lon
+      });
+    }
+    return result;
+  }
+
+  function loadJszip() {
+    return new Promise(function (resolve, reject) {
+      if (window.JSZip) { resolve(window.JSZip); return; }
+      var urls = [
+        'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+        'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
+      ];
+      var idx = 0;
+      function tryNext() {
+        if (idx >= urls.length) {
+          reject(new Error('Не удалось загрузить JSZip. Переименуйте .kmz в .zip, распакуйте и выберите doc.kml'));
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = urls[idx++];
+        s.onload = function () {
+          if (window.JSZip) resolve(window.JSZip);
+          else tryNext();
+        };
+        s.onerror = function () { tryNext(); };
+        document.head.appendChild(s);
+      }
+      tryNext();
+    });
+  }
+
+  function readKmzText(file) {
+    return loadJszip().then(function (JSZip) {
+      return file.arrayBuffer().then(function (buf) {
+        return JSZip.loadAsync(buf);
+      }).then(function (zip) {
+        var kmlEntry = null;
+        zip.forEach(function (path, entry) {
+          if (!entry.dir && path.toLowerCase().indexOf('.kml') !== -1 && !kmlEntry) {
+            kmlEntry = entry;
+          }
+        });
+        if (!kmlEntry) throw new Error('Внутри KMZ не найден .kml файл');
+        return kmlEntry.async('string');
+      });
+    });
+  }
+
+  function importPlacemarks(placemarks) {
+    if (!placemarks.length) {
+      showError('В файле не найдено меток с координатами');
+      return;
+    }
+    showLoading(true, 'Импорт ' + placemarks.length + ' меток...');
+    var backup = JSON.parse(JSON.stringify(hydrants));
+
+    var maxId = 0;
+    for (var i = 0; i < hydrants.length; i++) {
+      var cid = parseInt(hydrants[i].id, 10) || 0;
+      if (cid > maxId) maxId = cid;
+    }
+
+    var used = {};
+    for (var u = 0; u < hydrants.length; u++) {
+      used[normalizeCode(hydrants[u].code).toLowerCase()] = true;
+    }
+
+    var nextNum = suggestNextNumber();
+    function nextFreeCode() {
+      while (used[('пг-' + nextNum).toLowerCase()]) nextNum++;
+      var c = 'ПГ-' + nextNum;
+      used[c.toLowerCase()] = true;
+      nextNum++;
+      return c;
+    }
+
+    var now = new Date().toISOString();
+    var added = 0;
+
+    for (var j = 0; j < placemarks.length; j++) {
+      var p = placemarks[j];
+      var name = String(p.name || '').trim();
+      var desc = String(p.desc || '').trim();
+      var digits = name.match(/\d+/);
+      var code = null;
+      if (digits) {
+        var n = parseInt(digits[0], 10);
+        var candidate = 'ПГ-' + n;
+        if (!used[candidate.toLowerCase()]) {
+          code = candidate;
+          used[code.toLowerCase()] = true;
+          if (n >= nextNum) nextNum = n + 1;
+        }
+      }
+      if (!code) code = nextFreeCode();
+
+      var address = '';
+      var comment = '';
+      if (desc) comment = desc.slice(0, 100);
+      if (name && name.toLowerCase().indexOf(code.toLowerCase()) === -1 && !/^\d+$/.test(name)) {
+        address = name.slice(0, 255);
+      }
+
+      maxId++;
+      hydrants.push({
+        id: maxId,
+        lat: p.lat,
+        lon: p.lon,
+        code: code,
+        address: address,
+        status: 'working',
+        snow_cleared: false,
+        comment: comment,
+        updated_at: now,
+        photo: null,
+        user: currentUser ? currentUser.login : 'import',
+        created_at: now
+      });
+      added++;
+    }
+
+    saveData('Импорт KML/KMZ (' + added + ')').then(function () {
+      renderAllMarkers();
+      renderList();
+      fitMapToHydrants();
+      showLoading(true, 'Импортировано: ' + added + ' гидрантов');
+      setTimeout(function () { showLoading(false); }, 3000);
+    }).catch(function (err) {
+      hydrants = backup;
+      showError(String(err && err.message ? err.message : err));
+    });
+  }
+
+  function handleKmlFile(file) {
+    if (!file) return;
+    showLoading(true, 'Чтение файла...');
+    var name = String(file.name || '').toLowerCase();
+    var p;
+    if (name.indexOf('.kmz') !== -1) {
+      p = readKmzText(file);
+    } else {
+      p = fileToText(file);
+    }
+    p.then(function (text) {
+      var placemarks = parseKmlText(text);
+      importPlacemarks(placemarks);
+    }).catch(function (err) {
+      showError(String(err && err.message ? err.message : err));
+    });
   }
 
   function bindEvents() {
@@ -542,6 +761,19 @@ if (ymaps3.YMapListener) {
     if (modal) {
       modal.onclick = function (e) {
         if (e.target === modal) closeModal();
+      };
+    }
+
+    var importBtn = $('import-btn');
+    var kmlFile = $('kml-file');
+    if (importBtn && kmlFile) {
+      importBtn.onclick = function () {
+        kmlFile.value = '';
+        kmlFile.click();
+      };
+      kmlFile.onchange = function (e) {
+        var f = e.target.files && e.target.files[0] ? e.target.files[0] : null;
+        if (f) handleKmlFile(f);
       };
     }
 

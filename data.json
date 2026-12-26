@@ -2856,20 +2856,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 215,
-    "lat": 55.883171,
-    "lon": 51.736169,
-    "code": "ПГ-503",
-    "address": "ПГ 7, набережная 25",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 221,
     "lat": 55.751611,
     "lon": 51.989716,

@@ -2842,20 +2842,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 209,
-    "lat": 55.823834,
-    "lon": 51.970413,
-    "code": "ПГ-497",
-    "address": "Внб 58 v",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 213,
     "lat": 55.881263,
     "lon": 51.736425,

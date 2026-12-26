@@ -2526,9 +2526,9 @@
     "code": "ПГ-477",
     "address": "ПГ 2, Автомобилистов 9",
     "status": "working",
-    "snow_cleared": false,
+    "snow_cleared": true,
     "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
+    "updated_at": "2026-12-26T15:29:53.116Z",
     "photo": null,
     "user": "boss",
     "created_at": "2026-12-26T15:23:59.182Z"

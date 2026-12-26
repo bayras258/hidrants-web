@@ -56,20 +56,6 @@
     "created_at": "2026-12-26T15:21:58.634Z"
   },
   {
-    "id": 5,
-    "lat": 55.703148,
-    "lon": 51.596627,
-    "code": "ПГ-40",
-    "address": "ПВ 40 м3",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:21:58.634Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:21:58.634Z"
-  },
-  {
     "id": 6,
     "lat": 55.753675,
     "lon": 51.996228,

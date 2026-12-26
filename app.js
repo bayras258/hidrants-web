@@ -1,4 +1,3 @@
-
 console.log('app.js v3 loaded');
 
 const OWNER = CONFIG.GITHUB_OWNER;

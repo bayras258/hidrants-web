@@ -2576,20 +2576,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 194,
-    "lat": 55.795013,
-    "lon": 52.144832,
-    "code": "ПГ-482",
-    "address": "ПГ 9",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 221,
     "lat": 55.751611,
     "lon": 51.989716,

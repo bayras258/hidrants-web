@@ -2926,20 +2926,6 @@
     "created_at": "2026-12-26T15:23:59.182Z"
   },
   {
-    "id": 220,
-    "lat": 55.881761,
-    "lon": 51.729854,
-    "code": "ПГ-508",
-    "address": "Внб не оборудована",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:23:59.182Z"
-  },
-  {
     "id": 221,
     "lat": 55.751611,
     "lon": 51.989716,

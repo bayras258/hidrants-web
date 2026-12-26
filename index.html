@@ -5,19 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f2937">
   <title>🚒 Пожарные гидранты</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
 <!-- Экран входа -->
-<div id="login-screen" class="screen">
+<div id="login-screen" class="screen" style="display:flex">
   <div class="login-box">
     <h1>🚒 Гидранты</h1>
     <p>Вход для сотрудников</p>
     <form id="login-form">
-      <label>Логин <input type="text" id="login-user" required autocomplete="username" placeholder="brig1"></label>
+      <label>Логин <input type="text" id="login-user" required autocomplete="username" placeholder="boss"></label>
       <label>Пароль <input type="password" id="login-password" required autocomplete="current-password"></label>
       <button type="submit">Войти</button>
       <div id="login-error" class="error"></div>
@@ -25,13 +24,13 @@
   </div>
 </div>
 
-<!-- Основное приложение -->
-<div id="app-screen" class="screen hidden">
+<!-- Основное приложение (скрыто до входа) -->
+<div id="app-screen" class="screen hidden" style="display:none">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h1>🚒 Гидранты</h1>
       <div class="header-actions">
-        <button id="snow-reset-btn" class="hidden" title="Выпал снег — сбросить отметки «почищен» у всех">❄️ Выпал снег</button>
+        <button id="snow-reset-btn" class="hidden" style="display:none" title="Выпал снег — сбросить отметки «почищен» у всех">❄️ Выпал снег</button>
         <button id="logout-btn" title="Выйти">🚪</button>
       </div>
     </div>
@@ -52,8 +51,8 @@
   <div id="map"></div>
 </div>
 
-<!-- Модальное окно -->
-<div id="modal" class="modal hidden">
+<!-- Модальное окно (скрыто) -->
+<div id="modal" class="modal hidden" style="display:none">
   <div class="modal-content">
     <span class="close">&times;</span>
     <h2 id="modal-title">Гидрант</h2>
@@ -92,7 +91,7 @@
       <label>Фото
         <input type="file" id="h-photo" accept="image/*" capture="environment">
       </label>
-      <img id="h-photo-preview" class="preview hidden" alt="">
+      <img id="h-photo-preview" class="preview hidden" style="display:none" alt="">
 
       <div class="buttons">
         <button type="submit">Сохранить</button>
@@ -102,15 +101,12 @@
   </div>
 </div>
 
-<div id="loading" class="loading hidden">Загрузка...</div>
+<!-- Плашка загрузки (скрыта) -->
+<div id="loading" class="loading hidden" style="display:none">Загрузка...</div>
 
-<script src="https://api-maps.yandex.ru/v3/?apikey=2fdcbec3-bd24-4b8b-9cd1-c0d003e9c65c&lang=ru_RU" id="yandex-script"></script>
+<!-- Скрипты -->
+<script src="https://api-maps.yandex.ru/v3/?apikey=2fdcbec3-bd24-4b8b-9cd1-c0d003e9c65c&lang=ru_RU"></script>
 <script src="config.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
-
-
-
-
-

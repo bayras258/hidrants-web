@@ -530,19 +530,5 @@
     "photo": null,
     "user": "boss",
     "created_at": "2026-12-26T15:22:53.399Z"
-  },
-  {
-    "id": 41,
-    "lat": 55.744193,
-    "lon": 51.930993,
-    "code": "ПГ-326",
-    "address": "Место забора воды мотопомпой",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:22:53.399Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:22:53.399Z"
   }
 ]

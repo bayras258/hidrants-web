@@ -7,11 +7,11 @@
   <title>🚒 Пожарные гидранты — Елабуга</title>
   <link rel="icon" href="data:,">
   <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.svg">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Гидранты">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Гидранты">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -35,13 +35,16 @@
     <div class="sidebar-header">
       <h1>🚒 Гидранты</h1>
       <div class="header-actions">
-        <button id="import-btn" class="hidden" style="display:none;flex:0 0 auto;background:#6b7280;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:14px;cursor:pointer" title="Импорт KMZ/KML">📥</button>
-        <button id="snow-reset-btn" class="hidden" style="display:none" title="Выпал снег — сбросить отметки «почищен» у всех">❄️ Выпал снег</button>
+        <button id="bulk-delete-photos-btn" class="hidden" style="display:none" title="Удалить все фото">🧹 Фото</button>
+        <button id="import-btn" class="hidden" style="display:none" title="Импорт KMZ/KML">📥</button>
+        <button id="snow-reset-btn" class="hidden" style="display:none" title="Выпал снег — сбросить отметки «почищен»">❄️ Выпал снег</button>
         <button id="logout-btn" title="Выйти">🚪</button>
       </div>
     </div>
-    <p class="hint">🖱 Клик по карте — добавить
-📍 Клик по маркеру — открыть</p>
+
+    <input type="text" id="search-input" placeholder="🔍 Поиск по номеру или адресу..." />
+
+    <p class="hint">🖱 Клик по карте — добавить<br>📍 Клик по маркеру — открыть</p>
 
     <div class="legend">
       <span><i class="dot" style="background:#16a34a"></i> Рабочий</span>
@@ -51,14 +54,13 @@
       <span><i class="snow-badge cleared"></i> Почищен</span>
     </div>
 
-    <input type="text" id="search-input" placeholder="🔍 Поиск по номеру или адресу..." />
     <div id="list"></div>
   </aside>
   <div id="map"></div>
 </div>
 
-<!-- Скрытый input для KMZ/KML -->
-<input type="file" id="kml-file" accept=".kml,.kmz" style="display:none">
+<!-- Скрытый input для импорта -->
+<input type="file" id="kml-file" accept=".kml,.kmz,.csv,.json" style="display:none">
 
 <!-- Модальное окно -->
 <div id="modal" class="modal hidden" style="display:none">
@@ -76,7 +78,11 @@
       </label>
 
       <label>Адрес
-        <input type="text" id="h-address" placeholder="ул. Ленина, 10">
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <input type="text" id="h-address" placeholder="ул. Ленина, 10" style="flex:1; margin-top:0;">
+          <button type="button" id="find-address-btn" title="Найти адрес на карте"
+            style="flex:0 0 auto; padding:8px 12px; background:#2563eb; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px;">🔍</button>
+        </div>
       </label>
 
       <label>Статус
@@ -101,6 +107,7 @@
         <input type="file" id="h-photo" accept="image/*" capture="environment">
       </label>
       <img id="h-photo-preview" class="preview hidden" style="display:none" alt="">
+      <button type="button" id="delete-photo-btn" class="hidden" style="display:none; margin:8px 0 4px; padding:8px 12px; background:#dc2626; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; width:100%;">🗑 Удалить фото</button>
 
       <div class="buttons">
         <button type="submit">Сохранить</button>
@@ -111,22 +118,24 @@
 </div>
 
 <!-- Плашка загрузки/ошибок -->
-<div id="loading" class="loading
+<div id="loading" class="loading hidden" style="display:none">Загрузка...</div>
 
-
-hidden" style="display:none">Загрузка...</div>
-<!-- Скрипты -->
-<script src="https://api-maps.yandex.ru/v3/?apikey=2fdcbec3-bd24-4b8b-9cd1-c0d003e9c65c&lang=ru_RU"></script>
+<!-- Загрузка config.js, затем Яндекс.Карт с ключом из config.js, затем app.js -->
 <script src="config.js"></script>
-<script src="app.js?v=7"></script>
-</body>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function (err) {
-        console.warn('SW error:', err);
-      });
-    });
-  }
+<script>
+  (function () {
+    var key = (window.CONFIG && window.CONFIG.YANDEX_MAPS_KEY) || '';
+    var yandexScript = document.createElement('script');
+    yandexScript.src = 'https://api-maps.yandex.ru/v3/?apikey=' + encodeURIComponent(key) + '&lang=ru_RU';
+    function loadApp() {
+      var appScript = document.createElement('script');
+      appScript.src = 'app.js?v=12';
+      document.body.appendChild(appScript);
+    }
+    yandexScript.onload = loadApp;
+    yandexScript.onerror = loadApp;
+    document.head.appendChild(yandexScript);
+  })();
 </script>
+</body>
 </html>

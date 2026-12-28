@@ -4268,5 +4268,19 @@
     "photo": null,
     "user": "boss",
     "created_at": "2026-12-28T10:40:22.251Z"
+  },
+  {
+    "id": 354,
+    "lat": 55.75770640665705,
+    "lon": 52.037730858154255,
+    "code": "ПГ-304",
+    "address": "Разведчиков д. 3",
+    "status": "working",
+    "snow_cleared": false,
+    "comment": "",
+    "updated_at": "2026-12-28T10:40:52.677Z",
+    "photo": null,
+    "user": "boss",
+    "created_at": "2026-12-28T10:40:52.682Z"
   }
 ]

@@ -2470,9 +2470,9 @@
     "code": "ПГ-104",
     "address": "ПГ 104",
     "status": "working",
-    "snow_cleared": false,
+    "snow_cleared": true,
     "comment": "",
-    "updated_at": "2026-12-26T15:23:59.182Z",
+    "updated_at": "2026-12-28T12:26:38.626Z",
     "photo": null,
     "user": "boss",
     "created_at": "2026-12-26T15:23:59.182Z"

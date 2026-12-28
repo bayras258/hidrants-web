@@ -4200,20 +4200,6 @@
     "created_at": "2026-12-26T15:27:18.205Z"
   },
   {
-    "id": 342,
-    "lat": 55.749009,
-    "lon": 51.997292,
-    "code": "ПГ-624",
-    "address": "ПГ без номера",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:27:18.205Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:27:18.205Z"
-  },
-  {
     "id": 343,
     "lat": 55.747808,
     "lon": 51.998915,

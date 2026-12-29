@@ -3892,20 +3892,6 @@
     "created_at": "2026-12-26T15:26:58.579Z"
   },
   {
-    "id": 323,
-    "lat": 55.782562,
-    "lon": 51.978729,
-    "code": "ПГ-606",
-    "address": "ПГ",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "Слив не работает",
-    "updated_at": "2026-12-26T15:26:58.579Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:26:58.579Z"
-  },
-  {
     "id": 324,
     "lat": 55.774241,
     "lon": 52.028875,

@@ -3850,20 +3850,6 @@
     "created_at": "2026-12-26T15:26:58.579Z"
   },
   {
-    "id": 321,
-    "lat": 55.781684,
-    "lon": 51.982024,
-    "code": "ПГ-604",
-    "address": "ПГ",
-    "status": "working",
-    "snow_cleared": false,
-    "comment": "",
-    "updated_at": "2026-12-26T15:26:58.579Z",
-    "photo": null,
-    "user": "boss",
-    "created_at": "2026-12-26T15:26:58.579Z"
-  },
-  {
     "id": 324,
     "lat": 55.774241,
     "lon": 52.028875,
